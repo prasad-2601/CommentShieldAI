@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CommentShield AI — Cyber Complaint Report</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { background: #fff; color: #111; font-family: 'Inter', sans-serif; padding: 40px; }
+    .report-header { text-align: center; border-bottom: 3px solid #6C63FF; padding-bottom: 20px; margin-bottom: 28px; }
+    .report-title  { font-size: 26px; font-weight: 800; color: #6C63FF; }
+    .report-sub    { font-size: 12px; color: #888; margin-top: 4px; }
+    .section-head  { font-size: 16px; font-weight: 700; color: #FF4560; margin: 24px 0 12px; border-left: 3px solid #FF4560; padding-left: 10px; }
+    .info-table    { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .info-table td { padding: 8px 12px; border: 1px solid #ddd; }
+    .info-table td:first-child { background: #f0efff; font-weight: 600; color: #6C63FF; width: 200px; }
+    .evidence-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    .evidence-table th { background: #6C63FF; color: #fff; padding: 8px 10px; text-align: left; font-size: 11px; }
+    .evidence-table td { padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+    .evidence-table tr:nth-child(even) td { background: #fff5f5; }
+    .label-toxic { background:#ffe0e5; color:#cc0022; padding:2px 8px; border-radius:4px; font-weight:700; font-size:11px; }
+    .label-safe  { background:#e0fff4; color:#00804d; padding:2px 8px; border-radius:4px; font-weight:700; font-size:11px; }
+    .summary-box { background: #f9f8ff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; font-size: 13px; line-height: 1.7; color: #444; margin-top: 10px; }
+    .footer { text-align: center; margin-top: 40px; padding-top: 16px; border-top: 1px solid #eee; font-size: 11px; color: #aaa; }
+    @media print { body { padding: 20px; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:24px;display:flex;gap:12px;">
+    <button onclick="window.print()" style="background:#6C63FF;color:#fff;border:none;padding:10px 22px;border-radius:8px;font-weight:700;cursor:pointer;">
+      🖨️ Print / Save PDF
+    </button>
+    <a href="/dashboard" style="background:#eee;color:#333;padding:10px 22px;border-radius:8px;font-weight:700;text-decoration:none;">
+      ← Back to Dashboard
+    </a>
+  </div>
+  <div class="report-header">
+    <div style="font-size:48px;margin-bottom:8px;">🛡️</div>
+    <div class="report-title">CommentShield AI — Cyber Complaint Report</div>
+    <div class="report-sub">Generated on: <span id="genDate"></span> &nbsp;|&nbsp; Platform: CommentShield AI</div>
+  </div>
+
+  <div class="section-head">Offender Information</div>
+  <table class="info-table">
+    <tr><td>Username</td><td id="rUsername">—</td></tr>
+    <tr><td>Total Toxic Comments</td><td id="rToxicCount">—</td></tr>
+    <tr><td>Risk Level</td><td id="rRiskLevel">—</td></tr>
+    <tr><td>Average Toxicity Score</td><td id="rAvgScore">—</td></tr>
+    <tr><td>Last Seen</td><td id="rLastSeen">—</td></tr>
+    <tr><td>Source / Video Link</td><td id="rVideoLink">—</td></tr>
+  </table>
+
+  <div class="section-head">Evidence Log</div>
+  <table class="evidence-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Comment</th>
+        <th>Label</th>
+        <th>Score%</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody id="rEvidenceBody">
+      <tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px;">Loading...</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-head">Evidence Summary</div>
+  <div class="summary-box" id="rSummary">Loading summary...</div>
+
+  <div class="footer">🛡️ CommentShield AI — Powered by toxic-bert AI &nbsp;|&nbsp; This report is auto-generated and may be used as evidence.</div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const username = params.get('username') || '';
+    document.getElementById('genDate').textContent = new Date().toLocaleString();
+    document.getElementById('rUsername').textContent = username || '—';
+
+    async function loadReport() {
+      if (!username) return;
+      try {
+        const [histRes, blRes] = await Promise.all([
+          fetch(`/api/user-history/${encodeURIComponent(username)}`),
+          fetch('/api/blacklist')
+        ]);
+        const history   = await histRes.json();
+        const blacklist = await blRes.json();
+        const bl        = blacklist.find(b => b.username === username) || {};
+
+        document.getElementById('rToxicCount').textContent = history.filter(h => h.label !== 'Safe').length;
+        document.getElementById('rRiskLevel').textContent  = bl.risk_level || '—';
+        document.getElementById('rAvgScore').textContent   = bl.avg_score ? bl.avg_score.toFixed(1) + '%' : '—';
+        document.getElementById('rLastSeen').textContent   = bl.last_seen ? bl.last_seen.slice(0, 16) : '—';
+        document.getElementById('rVideoLink').textContent  = params.get('video_link') || '—';
+
+        const harmful = history.filter(h => h.label !== 'Safe');
+        const body    = document.getElementById('rEvidenceBody');
+
+        if (!harmful.length) {
+          body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px;">No toxic comments found for this user.</td></tr>';
+        } else {
+          body.innerHTML = harmful.map((r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${escHtml(r.comment)}</td>
+              <td><span class="${r.label !== 'Safe' ? 'label-toxic' : 'label-safe'}">${r.label}</span></td>
+              <td style="font-weight:700;color:#cc0022;">${r.score}%</td>
+              <td style="white-space:nowrap;">${(r.timestamp || '').slice(0, 16)}</td>
+            </tr>
+          `).join('');
+        }
+
+        document.getElementById('rSummary').textContent =
+          `This report documents ${harmful.length} instance(s) of harmful content posted by the user "${username}". ` +
+          `The content was analyzed using CommentShield AI (powered by the unitary/toxic-bert language model) ` +
+          `on ${new Date().toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })}. ` +
+          `This report may be submitted as evidence to platform support teams, cybercrime authorities, or legal counsel. ` +
+          `All data has been collected and analyzed using AI-powered toxicity detection. ` +
+          (bl.risk_level === 'Critical' || bl.risk_level === 'High'
+            ? `This user has been classified as ${bl.risk_level} risk based on their toxicity frequency and severity.`
+            : '');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    loadReport();
+  </script>
+</body>
+</html>

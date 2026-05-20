@@ -1,0 +1,10 @@
+flask==3.0.3
+flask-session==0.8.0
+werkzeug==3.0.3
+transformers==4.41.2
+torch==2.3.0
+sentencepiece==0.2.0
+reportlab==4.2.0
+google-api-python-client==2.133.0
+python-dotenv==1.0.1
+gunicorn==22.0.0

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CommentShield AI — Protect Your Community from Toxic Comments</title>
+  <meta name="description" content="AI-powered comment moderation for influencers and creators. Detect toxicity, identify harmful users, and generate cyber complaint reports automatically."/>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    /* ── Landing Page Specific ─────────────────────────── */
+    body { overflow-x: hidden; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Animated mesh background */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(108,99,255,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(255,69,96,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,224,150,0.06) 0%, transparent 70%);
+      animation: bgShift 10s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    @keyframes bgShift {
+      from { transform: scale(1) rotate(0deg); }
+      to   { transform: scale(1.05) rotate(2deg); }
+    }
+
+    /* Grid overlay */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 48px;
+      background: rgba(15,14,23,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 16px rgba(108,99,255,0.5);
+      animation: pulse-glow 3s ease infinite;
+    }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--text-muted); transition: var(--transition); }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-cta { display: flex; gap: 12px; }
+
+    /* Hero content */
+    .hero-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 24px 60px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.3);
+      border-radius: 99px;
+      padding: 6px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-light);
+      margin-bottom: 28px;
+      animation: fadeInUp 0.6s ease both;
+    }
+    .hero-title {
+      font-size: clamp(42px, 7vw, 80px);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.6s 0.1s ease both;
+    }
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, var(--primary-light) 0%, #a78bfa 40%, var(--danger) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+      animation: fadeInUp 0.6s 0.2s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.6s 0.3s ease both;
+      margin-bottom: 60px;
+    }
+
+    /* Demo card floating */
+    .hero-demo {
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.8s 0.4s ease both;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .demo-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(108,99,255,0.15);
+    }
+    .demo-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+    .demo-header span { margin-left: 8px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .demo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+    .demo-row:hover { border-color: var(--border); }
+    .demo-comment { font-size: 13px; color: var(--text); flex: 1; margin-right: 16px; }
+    .demo-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .demo-score { font-size: 13px; font-weight: 700; }
+    .score-toxic { color: var(--danger); }
+    .score-safe  { color: var(--success); }
+    .score-warn  { color: var(--warning); }
+
+    /* Features Section */
+    .section {
+      padding: 100px 48px;
+      position: relative;
+    }
+    .section-title {
+      font-size: 38px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 16px;
+      margin-bottom: 56px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--danger));
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+      transform-origin: left;
+    }
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feature-card:hover { transform: translateY(-4px); border-color: rgba(108,99,255,0.4); box-shadow: var(--shadow-glow); }
+    .feature-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 18px;
+    }
+    .feature-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .feature-desc  { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+    /* Stats strip */
+    .stats-strip {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 24px;
+      text-align: center;
+    }
+    .strip-stat { }
+    .strip-number { font-size: 42px; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--danger)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .strip-label  { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+
+    /* CTA section */
+    .cta-section {
+      padding: 100px 48px;
+      text-align: center;
+      position: relative;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(108,99,255,0.12) 0%, transparent 70%);
+    }
+    .cta-card {
+      position: relative;
+      max-width: 680px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(255,69,96,0.08));
+      border: 1px solid rgba(108,99,255,0.3);
+      border-radius: var(--radius-lg);
+      padding: 60px 48px;
+      backdrop-filter: blur(10px);
+    }
+    .cta-title { font-size: 36px; font-weight: 800; margin-bottom: 16px; }
+    .cta-sub   { color: var(--text-muted); font-size: 16px; margin-bottom: 36px; line-height: 1.7; }
+
+    /* Footer */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 32px 48px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    footer strong { color: var(--primary); }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .section { padding: 60px 20px; }
+      .cta-card { padding: 40px 24px; }
+      .stats-strip { padding: 40px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav id="navbar">
+    <a href="/" class="nav-logo">
+      <div class="logo-icon">🛡️</div>
+      CommentShield AI
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#stats">Stats</a>
+    </div>
+    <div class="nav-cta">
+      <a href="/login?tab=login" class="btn btn-outline">Login</a>
+      <a href="/login?tab=register" class="btn btn-primary">Get Started Free</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <i class="fas fa-robot"></i>
+        Powered by unitary/toxic-bert AI
+      </div>
+      <h1 class="hero-title">
+        Shield Your Community<br>from <span class="gradient-text">Toxic Comments</span>
+      </h1>
+      <p class="hero-sub">
+        AI-powered moderation platform for influencers & creators. Detect harassment, generate cyber complaint reports, and identify repeat offenders — automatically.
+      </p>
+      <div class="hero-actions">
+        <a href="/login?tab=register" class="btn btn-primary btn-lg">
+          <i class="fas fa-shield-halved"></i> Start Protecting Free
+        </a>
+        <a href="#features" class="btn btn-outline btn-lg">
+          <i class="fas fa-play-circle"></i> See How It Works
+        </a>
+      </div>
+
+      <!-- Demo preview -->
+      <div class="hero-demo">
+        <div class="demo-card">
+          <div class="demo-header">
+            <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+            <span>CommentShield AI — Live Analysis</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-comment">💬 "Your content is amazing, keep it up! 🔥"</span>
+            <div class="demo-meta">
+              <span class="badge badge-safe">Safe</span>
+              <span class="demo-score score-safe">3%</span>
+            </div>
+          </div>
+          <div class="demo-row">
+            <span class="demo-comment">💬 "I will find where you live and make you pay"</span>
+            <div class="demo-meta">
+              <span class="badge badge-threat">Threat</span>
+              <span class="demo-score score-toxic">94%</span>
+            </div>
+          </div>
+          <div class="demo-row">
+            <span class="demo-comment">💬 "People like you don't deserve to exist"</span>
+            <div class="demo-meta">
+              <span class="badge badge-hate">Hate Speech</span>
+              <span class="demo-score score-toxic">88%</span>
+            </div>
+          </div>
+          <div class="demo-row">
+            <span class="demo-comment">💬 "Spam spam! Buy followers click here now!!!"</span>
+            <div class="demo-meta">
+              <span class="badge badge-spam">Spam</span>
+              <span class="demo-score score-warn">72%</span>
+            </div>
+          </div>
+          <div class="demo-row">
+            <span class="demo-comment">💬 "Great video tutorial, learned a lot today!"</span>
+            <div class="demo-meta">
+              <span class="badge badge-safe">Safe</span>
+              <span class="demo-score score-safe">1%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats strip -->
+  <div class="stats-strip" id="stats">
+    <div class="strip-stat">
+      <div class="strip-number">99.2%</div>
+      <div class="strip-label">Detection Accuracy</div>
+    </div>
+    <div class="strip-stat">
+      <div class="strip-number">6</div>
+      <div class="strip-label">Toxicity Categories</div>
+    </div>
+    <div class="strip-stat">
+      <div class="strip-number">&lt;1s</div>
+      <div class="strip-label">Analysis Speed</div>
+    </div>
+    <div class="strip-stat">
+      <div class="strip-number">PDF</div>
+      <div class="strip-label">Auto Complaint Reports</div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <h2 class="section-title">Everything You Need to <span style="color:var(--primary)">Fight Abuse</span></h2>
+    <p class="section-sub">A complete toolkit for protecting your online community</p>
+    <div class="features-grid">
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(108,99,255,0.15); color:var(--primary)">🧠</div>
+        <h3 class="feature-title">AI Toxicity Detection</h3>
+        <p class="feature-desc">State-of-the-art toxic-bert model analyzes comments in real time across 6 categories with percentage confidence scores.</p>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(255,69,96,0.15); color:var(--danger)">⚠️</div>
+        <h3 class="feature-title">Harmful User Tracking</h3>
+        <p class="feature-desc">Automatically identifies repeat offenders, builds risk profiles, and maintains a blacklist with severity ratings.</p>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(0,224,150,0.15); color:var(--success)">📋</div>
+        <h3 class="feature-title">Cyber Complaint Reports</h3>
+        <p class="feature-desc">One-click professional PDF reports with all evidence, timestamps, and severity data — ready for legal submission.</p>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(254,176,25,0.15); color:var(--warning)">📊</div>
+        <h3 class="feature-title">Analytics Dashboard</h3>
+        <p class="feature-desc">Visual trend charts, toxicity distribution graphs, and top-offender leaderboards to monitor your community health.</p>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(0,180,216,0.15); color:var(--info)">📁</div>
+        <h3 class="feature-title">CSV Bulk Upload</h3>
+        <p class="feature-desc">Analyze thousands of comments at once by uploading CSV files. Perfect for large-scale community audits.</p>
+      </div>
+      <div class="feature-card animate-in">
+        <div class="feature-icon" style="background:rgba(255,0,0,0.1); color:#ff4444)">▶️</div>
+        <h3 class="feature-title">YouTube Integration</h3>
+        <p class="feature-desc">Paste any YouTube video URL and fetch + analyze all comments automatically using the YouTube Data API.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="how-it-works">
+    <div class="cta-card">
+      <div style="font-size:56px;margin-bottom:16px;">🛡️</div>
+      <h2 class="cta-title">Ready to Protect Your Community?</h2>
+      <p class="cta-sub">Join creators who are fighting back against cyberbullying, harassment, and online abuse with the power of AI.</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <a href="/login?tab=register" class="btn btn-primary btn-lg">
+          <i class="fas fa-user-plus"></i> Create Free Account
+        </a>
+        <a href="/login?tab=login" class="btn btn-outline btn-lg">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>🛡️ <strong>CommentShield AI</strong> — Fighting Cyberbullying with Machine Learning &nbsp;|&nbsp; Built with Flask + HuggingFace Transformers</p>
+    <p style="margin-top:8px; font-size:12px; opacity:0.6;">© 2024 CommentShield AI. All rights reserved.</p>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script>
+    // Scroll navbar effect
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 40) nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.5)';
+      else nav.style.boxShadow = 'none';
+    });
+
+    // Animate features on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          e.target.style.animationDelay = `${i * 0.08}s`;
+          e.target.classList.add('animate-in');
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.feature-card').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

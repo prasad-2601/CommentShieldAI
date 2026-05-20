@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CommentShield AI — Login &amp; Register</title>
+  <meta name="description" content="Sign in or create your CommentShield AI account to start protecting your community."/>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* Left panel */
+    .auth-left {
+      flex: 1;
+      background: linear-gradient(135deg, #0F0E17 0%, #1a1040 50%, #0F0E17 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 80% at 30% 40%, rgba(108,99,255,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 70% 70%, rgba(255,69,96,0.1) 0%, transparent 60%);
+    }
+    .auth-left-content { position: relative; z-index: 1; text-align: center; }
+    .auth-shield { font-size: 88px; margin-bottom: 20px; filter: drop-shadow(0 0 30px rgba(108,99,255,0.6)); animation: float 4s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+    .auth-brand { font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+    .auth-brand span { color: var(--primary); }
+    .auth-tagline { font-size: 15px; color: var(--text-muted); max-width: 300px; line-height: 1.6; margin-bottom: 48px; }
+
+    .left-features { display: flex; flex-direction: column; gap: 14px; text-align: left; width: 100%; max-width: 340px; }
+    .left-feat {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(108,99,255,0.08);
+      border: 1px solid rgba(108,99,255,0.15);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .left-feat-icon { font-size: 22px; flex-shrink: 0; }
+    .left-feat-text { font-size: 13px; color: var(--text-muted); }
+    .left-feat-text strong { display: block; color: var(--text); font-weight: 600; margin-bottom: 2px; }
+
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: rgba(108,99,255,0.5);
+      border-radius: 50%;
+      animation: floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-100px) scale(1); opacity: 0; }
+    }
+
+    /* Right panel */
+    .auth-right {
+      width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 48px;
+      background: var(--bg2);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+    }
+    .auth-form-wrap { width: 100%; }
+    .auth-logo-mobile { display: none; }
+
+    /* Tabs */
+    .auth-tabs {
+      display: flex;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 32px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(108,99,255,0.4);
+    }
+
+    /* Forms */
+    .auth-form { display: none; flex-direction: column; gap: 18px; }
+    .auth-form.active { display: flex; }
+    .auth-title { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .auth-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
+
+    .input-group { position: relative; }
+    .input-icon {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 15px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .input-group .form-control { padding-left: 42px; }
+    .input-group .toggle-pw {
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 14px;
+      transition: var(--transition);
+      background: none;
+      border: none;
+    }
+    .input-group .toggle-pw:hover { color: var(--primary); }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .submit-btn:hover {
+      box-shadow: 0 6px 24px rgba(108,99,255,0.5);
+      transform: translateY(-1px);
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .divider { display: flex; align-items: center; gap: 12px; color: var(--text-dim); font-size: 12px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .error-msg {
+      background: rgba(255,69,96,0.1);
+      border: 1px solid rgba(255,69,96,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-home { 
+      position: absolute; top: 20px; left: 20px; 
+      color: var(--text-muted); font-size: 13px; font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
+      transition: var(--transition);
+    }
+    .back-home:hover { color: var(--primary); }
+
+    @media (max-width: 860px) {
+      body { flex-direction: column; overflow: auto; }
+      .auth-left { display: none; }
+      .auth-right { width: 100%; min-height: 100vh; border-left: none; }
+      .auth-logo-mobile { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; margin-bottom: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Back to Home</a>
+
+  <!-- Left Visual Panel -->
+  <div class="auth-left">
+    <!-- particles -->
+    <div class="particle" style="left:15%;animation-duration:8s;animation-delay:0s;width:6px;height:6px;"></div>
+    <div class="particle" style="left:35%;animation-duration:12s;animation-delay:2s;"></div>
+    <div class="particle" style="left:55%;animation-duration:9s;animation-delay:4s;width:3px;height:3px;"></div>
+    <div class="particle" style="left:75%;animation-duration:11s;animation-delay:1s;width:5px;height:5px;"></div>
+    <div class="particle" style="left:85%;animation-duration:7s;animation-delay:3s;"></div>
+    <div class="particle" style="left:25%;animation-duration:14s;animation-delay:5s;width:3px;height:3px;"></div>
+
+    <div class="auth-left-content">
+      <div class="auth-shield">🛡️</div>
+      <div class="auth-brand">Comment<span>Shield</span> AI</div>
+      <p class="auth-tagline">AI-powered protection for your digital community. Detect toxicity, ban abusers, report offenders.</p>
+      <div class="left-features">
+        <div class="left-feat">
+          <span class="left-feat-icon">🧠</span>
+          <div class="left-feat-text">
+            <strong>toxic-bert AI Model</strong>
+            99.2% accurate toxicity detection
+          </div>
+        </div>
+        <div class="left-feat">
+          <span class="left-feat-icon">📊</span>
+          <div class="left-feat-text">
+            <strong>Real-Time Analytics</strong>
+            Monitor community health trends
+          </div>
+        </div>
+        <div class="left-feat">
+          <span class="left-feat-icon">📋</span>
+          <div class="left-feat-text">
+            <strong>Complaint Reports</strong>
+            Auto-generate legal-ready PDF reports
+          </div>
+        </div>
+        <div class="left-feat">
+          <span class="left-feat-icon">🚫</span>
+          <div class="left-feat-text">
+            <strong>Blacklist System</strong>
+            Track and expose repeat offenders
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Auth Panel -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <div class="auth-logo-mobile">
+        <div class="logo-icon" style="width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:9px;display:flex;align-items:center;justify-content:center;">🛡️</div>
+        CommentShield AI
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+        <button class="auth-tab" id="tab-register" onclick="switchTab('register')">
+          <i class="fas fa-user-plus"></i> Register
+        </button>
+      </div>
+
+      {% if error %}
+      <div class="error-msg" style="margin-bottom:16px;">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+      </div>
+      {% endif %}
+
+      <!-- Login Form -->
+      <form class="auth-form active" id="form-login" method="POST" action="/login">
+        <input type="hidden" name="action" value="login"/>
+        <div>
+          <div class="auth-title">Welcome back 👋</div>
+          <div class="auth-subtitle">Sign in to your CommentShield account</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username or Email</label>
+          <div class="input-group">
+            <i class="fas fa-user input-icon"></i>
+            <input id="login-identifier" name="identifier" type="text" class="form-control" placeholder="Enter username or email" required autocomplete="username"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-group">
+            <i class="fas fa-lock input-icon"></i>
+            <input id="login-password" name="password" type="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePw('login-password',this)"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn" id="login-btn">
+          <i class="fas fa-shield-halved"></i> Sign In to Dashboard
+        </button>
+        <div class="divider">or</div>
+        <div style="text-align:center;font-size:13px;color:var(--text-muted)">
+          Don't have an account? <a href="#" onclick="switchTab('register')" style="color:var(--primary);font-weight:600;">Register here</a>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form" id="form-register" method="POST" action="/login">
+        <input type="hidden" name="action" value="register"/>
+        <div>
+          <div class="auth-title">Create account ✨</div>
+          <div class="auth-subtitle">Join CommentShield and protect your community</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <div class="input-group">
+            <i class="fas fa-at input-icon"></i>
+            <input id="reg-username" name="username" type="text" class="form-control" placeholder="Choose a username" required autocomplete="username"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-group">
+            <i class="fas fa-envelope input-icon"></i>
+            <input id="reg-email" name="email" type="email" class="form-control" placeholder="your@email.com" required autocomplete="email"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-group">
+            <i class="fas fa-lock input-icon"></i>
+            <input id="reg-password" name="password" type="password" class="form-control" placeholder="Min. 6 characters" required autocomplete="new-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePw('reg-password',this)"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="input-group">
+            <i class="fas fa-lock input-icon"></i>
+            <input id="reg-confirm" name="confirm_password" type="password" class="form-control" placeholder="Re-enter your password" required autocomplete="new-password"/>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn" id="register-btn">
+          <i class="fas fa-user-plus"></i> Create My Account
+        </button>
+        <div style="text-align:center;font-size:13px;color:var(--text-muted)">
+          Already have an account? <a href="#" onclick="switchTab('login')" style="color:var(--primary);font-weight:600;">Sign in</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Read tab from URL param
+    const params = new URLSearchParams(location.search);
+    if (params.get('tab') === 'register') switchTab('register');
+
+    function switchTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('form-' + tab).classList.add('active');
+    }
+
+    function togglePw(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isText = input.type === 'text';
+      input.type = isText ? 'password' : 'text';
+      btn.querySelector('i').className = isText ? 'fas fa-eye' : 'fas fa-eye-slash';
+    }
+
+    // Loading state on submit
+    document.querySelectorAll('.auth-form').forEach(form => {
+      form.addEventListener('submit', function() {
+        const btn = this.querySelector('.submit-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div> Please wait...';
+      });
+    });
+  </script>
+</body>
+</html>
